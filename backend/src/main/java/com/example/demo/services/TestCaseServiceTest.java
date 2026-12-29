@@ -45,6 +45,7 @@ public class TestCaseServiceTest {
 
     // ✅ Test creating a test case
     @Test
+    @SuppressWarnings("null")
     void testCreateTestCase() {
         when(testCaseRepository.save(any(TestCase.class))).thenReturn(testCase);
 
@@ -76,6 +77,7 @@ public class TestCaseServiceTest {
 
     // ✅ Test updating an existing test case
     @Test
+    @SuppressWarnings("null")
     void testUpdateTestCase() {
         TestCase updatedTestCase = new TestCase("1", "Updated Test", "Updated description", Status.PASSED, Priority.MEDIUM, null, null);
 

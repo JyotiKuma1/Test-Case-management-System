@@ -12,6 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Objects;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -35,7 +37,7 @@ public class TestCaseControllerTest {
                         .param("description", "Test login functionality")
                         .param("status", "PENDING")
                         .param("priority", "HIGH")
-                        .contentType(MediaType.APPLICATION_JSON))
+                        .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("Login Test"));
     }
@@ -55,7 +57,7 @@ public class TestCaseControllerTest {
         when(testCaseService.updateTestCase(Mockito.anyString(), any(TestCase.class))).thenReturn(updatedTestCase);
 
         mockMvc.perform(put("/api/testcases/1")
-                        .contentType(MediaType.APPLICATION_JSON)
+                        .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
                         .content("{\"title\":\"Updated Test\",\"description\":\"Updated description\",\"status\":\"PASSED\",\"priority\":\"MEDIUM\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated Test"));

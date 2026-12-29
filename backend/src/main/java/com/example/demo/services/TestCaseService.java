@@ -12,6 +12,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
 @Service
 public class TestCaseService {
     
@@ -35,14 +37,14 @@ public class TestCaseService {
 
     // ✅ Get test case by ID (Exception Handling)
     public TestCase getTestCaseById(String id) {
-        return repository.findById(id)
+        return repository.findById(Objects.requireNonNull(id, "ID must not be null"))
                 .orElseThrow(() -> new ResourceNotFoundException("Test case not found with ID: " + id));
     }
 
     // ✅ Create a test case using Factory Pattern
     public TestCase createTestCase(String title, String description, Status status, Priority priority) {
         TestCase testCase = TestCaseFactory.createTestCase(title, description, status, priority);
-        return repository.save(testCase);
+        return repository.save(Objects.requireNonNull(testCase, "Test case must not be null"));
     }
 
     // ✅ Update test case (Exception Handling)
@@ -57,7 +59,7 @@ public class TestCaseService {
     //     }).orElseThrow(() -> new ResourceNotFoundException("Test case not found with ID: " + id));
     // }
     public TestCase updateTestCase(String id, TestCase updatedTestCase) {
-    return repository.findById(id).map(existing -> {
+    return repository.findById(Objects.requireNonNull(id, "ID must not be null")).map(existing -> {
 
         if (updatedTestCase.getTitle() != null) {
             existing.setTitle(updatedTestCase.getTitle());
@@ -84,9 +86,10 @@ public class TestCaseService {
 
     // ✅ Delete test case (Exception Handling)
     public void deleteTestCase(String id) {
-        if (!repository.existsById(id)) {
+        String nonNullId = Objects.requireNonNull(id, "ID must not be null");
+        if (!repository.existsById(nonNullId)) {
             throw new ResourceNotFoundException("Test case not found with ID: " + id);
         }
-        repository.deleteById(id);
+        repository.deleteById(nonNullId);
     }
 }
