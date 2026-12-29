@@ -1,6 +1,5 @@
 window.APP_CONFIG = {
-  // Leave empty ("") for automatic detection:
-  // - Uses same-origin Nginx proxy when running via Docker Compose (http://localhost:3000)
-  // - Automatically falls back to http://localhost:8080 when served standalone locally
-  API_BASE_URL: ""
+  // Deployed Render backend URL (used directly by static site deployments).
+  // Set to "" if you want local Nginx proxy / auto-detection instead.
+  API_BASE_URL: "https://test-case-management-system-w3e1.onrender.com"
 };
