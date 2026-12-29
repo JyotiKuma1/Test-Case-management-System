@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Case Management System</title>
+  <link rel="stylesheet" href="/css/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header (Swagger UI Dark Charcoal Bar) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">{&hellip;}</div>
+          <div class="title-row">
+            <h1>Test Case Manager</h1>
+            <button type="button" class="info-btn info-btn-dark" data-info="app-overview" aria-label="About this application">i</button>
+          </div>
+        </div>
+
+        <form id="topbar-search-form" class="topbar-explore-form" role="search">
+          <input
+            type="search"
+            id="topbar-search-input"
+            placeholder="/api/testcases — filter visible test cases..."
+            aria-label="Quick search test cases"
+          />
+          <button type="submit" class="btn-explore">Explore</button>
+        </form>
+
+        <nav class="topbar-actions" aria-label="Tools and documentation">
+          <div class="action-pill-group">
+            <span id="health-badge" class="health-badge health-checking">
+              <span class="health-dot"></span>
+              <span id="health-text">Checking...</span>
+            </span>
+            <button type="button" class="info-btn info-btn-dark" data-info="health-check" aria-label="About system health check">i</button>
+          </div>
+
+          <div class="action-pill-group">
+            <button type="button" id="open-tour-btn" class="btn btn-dark-outline btn-sm">
+              Beginner Guide
+            </button>
+            <button type="button" class="info-btn info-btn-dark" data-info="quick-tour" aria-label="About the beginner guide">i</button>
+          </div>
+
+          <div class="action-pill-group">
+            <a id="swagger-link" href="/swagger-ui.html" target="_blank" rel="noopener noreferrer" class="btn btn-dark-ghost btn-sm">
+              Swagger UI
+            </a>
+            <button type="button" class="info-btn info-btn-dark" data-info="swagger-ui" aria-label="About Swagger UI">i</button>
+          </div>
+
+          <div class="action-pill-group">
+            <a id="openapi-link" href="/api-docs" target="_blank" rel="noopener noreferrer" class="btn btn-dark-ghost btn-sm">
+              OpenAPI JSON
+            </a>
+            <button type="button" class="info-btn info-btn-dark" data-info="openapi-docs" aria-label="About OpenAPI JSON spec">i</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Definition Header Band (Swagger Definition + Servers Style) -->
+    <section class="definition-band" aria-label="API and Workspace Overview">
+      <div class="definition-inner">
+        <div class="definition-title-wrap">
+          <div class="definition-heading-row">
+            <h2 class="definition-title">Test Case Management</h2>
+            <button type="button" class="info-btn" data-info="tech-stack" aria-label="How this webpage fits the tech stack">i</button>
+          </div>
+          <a id="definition-docs-link" href="/api-docs" target="_blank" rel="noopener noreferrer" class="definition-sublink">/api-docs</a>
+          <p class="definition-desc">
+            Create, filter, and track QA test cases (<code>PENDING</code> &rarr; <code>IN_PROGRESS</code> &rarr; <code>PASSED</code> / <code>FAILED</code>).
+            Click any <span class="inline-info-sample" aria-hidden="true">i</span> button anywhere on the page for a plain-English &amp; technical explanation.
+          </p>
+        </div>
+
+        <div id="welcome-banner" class="servers-strip" aria-label="Servers and getting started">
+          <div class="servers-box-group">
+            <span class="servers-label">Servers</span>
+            <div class="servers-select-box" id="server-target-display">
+              http://localhost:8080 - Spring Boot Backend (Nginx Proxy)
+            </div>
+          </div>
+
+          <div class="welcome-actions">
+            <div class="action-pill-group">
+              <button type="button" id="load-samples-btn" class="btn btn-explore-solid btn-sm">
+                Load Sample Test Cases
+              </button>
+              <button type="button" class="info-btn" data-info="sample-data" aria-label="About loading sample test cases">i</button>
+            </div>
+            <button type="button" id="dismiss-banner-btn" class="btn-icon-text" aria-label="Hide sample bar">
+              Hide
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-container">
+
+      <!-- KPI Summary Strip -->
+      <section class="kpi-grid" aria-label="Test case summary counts">
+        <article class="kpi-card kpi-clickable active-kpi" data-kpi-status="">
+          <div class="kpi-head">
+            <span class="kpi-label">Total Cases</span>
+            <button type="button" class="info-btn" data-info="kpi-total" aria-label="About total test cases">i</button>
+          </div>
+          <div class="kpi-value" id="kpi-total-val">0</div>
+          <div class="kpi-foot">All records in MongoDB</div>
+        </article>
+
+        <article class="kpi-card kpi-clickable" data-kpi-status="PENDING">
+          <div class="kpi-head">
+            <span class="kpi-label">Pending</span>
+            <button type="button" class="info-btn" data-info="kpi-pending" aria-label="About pending test cases">i</button>
+          </div>
+          <div class="kpi-value text-amber" id="kpi-pending-val">0</div>
+          <div class="kpi-foot">Awaiting execution</div>
+        </article>
+
+        <article class="kpi-card kpi-clickable" data-kpi-status="IN_PROGRESS">
+          <div class="kpi-head">
+            <span class="kpi-label">In Progress</span>
+            <button type="button" class="info-btn" data-info="kpi-in-progress" aria-label="About in-progress test cases">i</button>
+          </div>
+          <div class="kpi-value text-sky" id="kpi-in-progress-val">0</div>
+          <div class="kpi-foot">Currently being tested</div>
+        </article>
+
+        <article class="kpi-card kpi-clickable" data-kpi-status="PASSED">
+          <div class="kpi-head">
+            <span class="kpi-label">Passed</span>
+            <button type="button" class="info-btn" data-info="kpi-passed" aria-label="About passed test cases">i</button>
+          </div>
+          <div class="kpi-value text-emerald" id="kpi-passed-val">0</div>
+          <div class="kpi-foot">Verified working</div>
+        </article>
+
+        <article class="kpi-card kpi-clickable" data-kpi-status="FAILED">
+          <div class="kpi-head">
+            <span class="kpi-label">Failed</span>
+            <button type="button" class="info-btn" data-info="kpi-failed" aria-label="About failed test cases">i</button>
+          </div>
+          <div class="kpi-value text-rose" id="kpi-failed-val">0</div>
+          <div class="kpi-foot">Needs investigation</div>
+        </article>
+      </section>
+
+      <!-- Main Workspace Grid -->
+      <div class="workspace-grid">
+        <!-- Left: Create Test Case Form (Swagger POST Operation Style) -->
+        <aside class="card create-card opblock-card opblock-post" aria-label="Create test case">
+          <div class="card-header opblock-header-post">
+            <div class="title-row">
+              <span class="op-method-pill op-post">POST</span>
+              <span class="op-path">/api/testcases</span>
+              <h2>Create Test Case</h2>
+              <button type="button" class="info-btn" data-info="create-panel" aria-label="About creating a test case">i</button>
+            </div>
+            <p class="card-subtitle">Adds a new document to MongoDB</p>
+          </div>
+
+          <form id="create-form" novalidate>
+            <div class="form-group">
+              <div class="label-row">
+                <label for="create-title">Title <span class="required-star">*</span></label>
+                <button type="button" class="info-btn" data-info="field-title" aria-label="Help for title field">i</button>
+              </div>
+              <input
+                type="text"
+                id="create-title"
+                name="title"
+                placeholder="e.g. Login with valid credentials"
+                maxlength="200"
+                required
+              />
+              <div class="field-error" id="create-title-error"></div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="create-description">Description</label>
+                <button type="button" class="info-btn" data-info="field-description" aria-label="Help for description field">i</button>
+              </div>
+              <textarea
+                id="create-description"
+                name="description"
+                rows="3"
+                placeholder="Preconditions, test steps, and expected outcome..."
+              ></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="create-status">Status <span class="required-star">*</span></label>
+                  <button type="button" class="info-btn" data-info="field-status" aria-label="Help for status field">i</button>
+                </div>
+                <select id="create-status" name="status" required>
+                  <option value="PENDING" selected>PENDING</option>
+                  <option value="IN_PROGRESS">IN_PROGRESS</option>
+                  <option value="PASSED">PASSED</option>
+                  <option value="FAILED">FAILED</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="create-priority">Priority <span class="required-star">*</span></label>
+                  <button type="button" class="info-btn" data-info="field-priority" aria-label="Help for priority field">i</button>
+                </div>
+                <select id="create-priority" name="priority" required>
+                  <option value="HIGH">HIGH</option>
+                  <option value="MEDIUM" selected>MEDIUM</option>
+                  <option value="LOW">LOW</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <div class="action-pill-group flex-grow">
+                <button type="submit" id="create-submit-btn" class="btn btn-primary btn-block">
+                  Create Test Case
+                </button>
+                <button type="button" class="info-btn" data-info="submit-create" aria-label="What happens when you submit">i</button>
+              </div>
+              <button type="button" id="create-reset-btn" class="btn btn-ghost">Reset</button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Right: Test Cases List, Filters & Pagination (Swagger GET Operation Style) -->
+        <section class="card list-card opblock-card opblock-get" aria-label="Test cases list">
+          <div class="card-header list-header opblock-header-get">
+            <div>
+              <div class="title-row">
+                <span class="op-method-pill op-get">GET</span>
+                <span class="op-path">/api/testcases</span>
+                <h2>Test Case Explorer</h2>
+                <button type="button" class="info-btn" data-info="list-panel" aria-label="About the test case list">i</button>
+              </div>
+              <p class="card-subtitle" id="list-summary-text">Loading test cases...</p>
+            </div>
+            <div class="list-header-buttons">
+              <button type="button" id="reset-filters-btn" class="btn btn-ghost btn-sm hidden">Clear Filters</button>
+              <button type="button" id="refresh-btn" class="btn btn-secondary btn-sm">Refresh</button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="filter-bar">
+            <div class="filter-control">
+              <div class="label-row">
+                <label for="filter-status">Status</label>
+                <button type="button" class="info-btn" data-info="filter-status" aria-label="Help for status filter">i</button>
+              </div>
+              <select id="filter-status">
+                <option value="">All Statuses</option>
+                <option value="PENDING">PENDING</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="PASSED">PASSED</option>
+                <option value="FAILED">FAILED</option>
+              </select>
+            </div>
+
+            <div class="filter-control">
+              <div class="label-row">
+                <label for="filter-priority">Priority</label>
+                <button type="button" class="info-btn" data-info="filter-priority" aria-label="Help for priority filter">i</button>
+              </div>
+              <select id="filter-priority">
+                <option value="">All Priorities</option>
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+
+            <div class="filter-control filter-search-control">
+              <div class="label-row">
+                <label for="filter-search">Quick Search (This Page)</label>
+                <button type="button" class="info-btn" data-info="filter-search" aria-label="Help for quick search">i</button>
+              </div>
+              <input type="search" id="filter-search" placeholder="Filter visible title or description..." />
+            </div>
+
+            <div class="filter-control filter-size-control">
+              <div class="label-row">
+                <label for="page-size-select">Page Size</label>
+                <button type="button" class="info-btn" data-info="page-size" aria-label="Help for page size">i</button>
+              </div>
+              <select id="page-size-select">
+                <option value="5">5 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="20">20 / page</option>
+                <option value="50">50 / page</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="table-wrapper">
+            <table class="tc-table">
+              <thead>
+                <tr>
+                  <th>
+                    <span class="th-inner">
+                      Test Case
+                      <button type="button" class="info-btn" data-info="col-testcase" aria-label="About test case column">i</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      Status
+                      <button type="button" class="info-btn" data-info="col-status" aria-label="About status column and inline switching">i</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      Priority
+                      <button type="button" class="info-btn" data-info="col-priority" aria-label="About priority column">i</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      Timestamps
+                      <button type="button" class="info-btn" data-info="col-timestamps" aria-label="About created and updated timestamps">i</button>
+                    </span>
+                  </th>
+                  <th class="th-actions">
+                    <span class="th-inner">
+                      Actions
+                      <button type="button" class="info-btn" data-info="col-actions" aria-label="About row actions">i</button>
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="tc-tbody"></tbody>
+            </table>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state hidden">
+              <div class="empty-icon" aria-hidden="true">&#128203;</div>
+              <h3 id="empty-title">No test cases found</h3>
+              <p id="empty-description">
+                Create your first test case on the left, or load sample test cases to explore the system.
+              </p>
+              <div class="empty-actions">
+                <button type="button" id="empty-load-samples-btn" class="btn btn-primary btn-sm">Load Sample Test Cases</button>
+                <button type="button" id="empty-clear-filters-btn" class="btn btn-secondary btn-sm hidden">Clear Active Filters</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="pagination-bar">
+            <div class="pagination-meta">
+              <span id="pagination-info-text">Page 1 of 1</span>
+              <button type="button" class="info-btn" data-info="pagination-info" aria-label="About server-side pagination">i</button>
+            </div>
+            <div class="pagination-controls">
+              <button type="button" id="prev-page-btn" class="btn btn-secondary btn-sm" disabled>Previous</button>
+              <span id="page-numbers" class="page-numbers"></span>
+              <button type="button" id="next-page-btn" class="btn btn-secondary btn-sm" disabled>Next</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Live API & Architecture Inspector -->
+      <section class="card inspector-card" aria-label="Live API Inspector">
+        <div class="inspector-header">
+          <div class="title-row">
+            <h2>Live API &amp; Under-the-Hood Inspector</h2>
+            <button type="button" class="info-btn" data-info="api-inspector" aria-label="About the live API inspector">i</button>
+          </div>
+          <button type="button" id="toggle-inspector-btn" class="btn btn-ghost btn-sm" aria-expanded="true">
+            Collapse
+          </button>
+        </div>
+
+        <div id="inspector-body" class="inspector-body">
+          <div class="inspector-meta-bar">
+            <div class="action-pill-group">
+              <span id="inspector-method" class="http-badge http-get">GET</span>
+              <code id="inspector-url">/api/testcases?page=0&amp;size=10</code>
+              <button type="button" class="info-btn" data-info="inspector-endpoint" aria-label="About this HTTP method and endpoint">i</button>
+            </div>
+            <div class="action-pill-group">
+              <span id="inspector-status" class="status-code-badge">200 OK</span>
+              <span id="inspector-duration" class="duration-text">-- ms</span>
+              <button type="button" class="info-btn" data-info="inspector-status" aria-label="About HTTP status codes">i</button>
+            </div>
+          </div>
+
+          <div class="inspector-panels">
+            <div class="inspector-box">
+              <div class="inspector-box-head">
+                <span>Request / Equivalent cURL</span>
+                <button type="button" class="info-btn" data-info="inspector-request" aria-label="About the request payload">i</button>
+              </div>
+              <pre id="inspector-request-pre">No request body (GET request)</pre>
+            </div>
+            <div class="inspector-box">
+              <div class="inspector-box-head">
+                <span>Live JSON Response from Spring Boot</span>
+                <button type="button" class="info-btn" data-info="inspector-response" aria-label="About the server JSON response">i</button>
+              </div>
+              <pre id="inspector-response-pre">Waiting for initial response...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div class="title-row">
+          <h3 id="detail-modal-title">Test Case Details</h3>
+          <button type="button" class="info-btn" data-info="detail-modal" aria-label="About test case details view">i</button>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="detail-modal" aria-label="Close details modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-badges">
+          <span id="detail-status-badge" class="badge"></span>
+          <span id="detail-priority-badge" class="badge"></span>
+        </div>
+        <h4 id="detail-title" class="detail-heading"></h4>
+        <p id="detail-description" class="detail-desc"></p>
+
+        <div class="detail-meta-grid">
+          <div class="meta-tile">
+            <div class="label-row">
+              <span class="meta-label">MongoDB Document ID</span>
+              <button type="button" class="info-btn" data-info="detail-id" aria-label="About MongoDB document ID">i</button>
+            </div>
+            <code id="detail-id" class="meta-val"></code>
+          </div>
+          <div class="meta-tile">
+            <div class="label-row">
+              <span class="meta-label">Created / Updated</span>
+              <button type="button" class="info-btn" data-info="detail-timestamps" aria-label="About document timestamps">i</button>
+            </div>
+            <div id="detail-timestamps" class="meta-val"></div>
+          </div>
+        </div>
+
+        <div class="raw-json-wrap">
+          <div class="label-row">
+            <span class="meta-label">Stored Document JSON</span>
+            <button type="button" class="info-btn" data-info="detail-json" aria-label="About raw JSON document">i</button>
+          </div>
+          <pre id="detail-json-pre"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="detail-delete-btn" class="btn btn-danger">Delete</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-ghost" data-close-modal="detail-modal">Close</button>
+          <button type="button" id="detail-edit-btn" class="btn btn-primary">Edit Test Case</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal (PATCH) -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="title-row">
+          <h3 id="edit-modal-title">Edit Test Case</h3>
+          <button type="button" class="info-btn" data-info="edit-modal" aria-label="About editing via PATCH">i</button>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="edit-modal" aria-label="Close edit modal">&times;</button>
+      </div>
+      <form id="edit-form" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="edit-id" />
+          <div class="form-group">
+            <div class="label-row">
+              <label for="edit-title">Title <span class="required-star">*</span></label>
+              <button type="button" class="info-btn" data-info="field-title" aria-label="Help for title field">i</button>
+            </div>
+            <input type="text" id="edit-title" required maxlength="200" />
+            <div class="field-error" id="edit-title-error"></div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="edit-description">Description</label>
+              <button type="button" class="info-btn" data-info="field-description" aria-label="Help for description field">i</button>
+            </div>
+            <textarea id="edit-description" rows="3"></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <div class="label-row">
+                <label for="edit-status">Status</label>
+                <button type="button" class="info-btn" data-info="field-status" aria-label="Help for status field">i</button>
+              </div>
+              <select id="edit-status">
+                <option value="PENDING">PENDING</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="PASSED">PASSED</option>
+                <option value="FAILED">FAILED</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="edit-priority">Priority</label>
+                <button type="button" class="info-btn" data-info="field-priority" aria-label="Help for priority field">i</button>
+              </div>
+              <select id="edit-priority">
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="edit-modal">Cancel</button>
+          <button type="submit" id="edit-save-btn" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div class="title-row">
+          <h3 id="delete-modal-title">Delete Test Case?</h3>
+          <button type="button" class="info-btn" data-info="delete-modal" aria-label="About deleting a test case">i</button>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="delete-modal" aria-label="Close delete confirmation">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="delete-warning-text">
+          You are about to permanently remove <strong id="delete-target-title"></strong>
+          (ID: <code id="delete-target-id"></code>) from MongoDB. This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="delete-modal">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beginner Guide / Quick Tour Modal -->
+  <div id="tour-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tour-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="tour-modal-title">Beginner Guide: How This System Works</h3>
+        <button type="button" class="modal-close" data-close-modal="tour-modal" aria-label="Close beginner guide">&times;</button>
+      </div>
+      <div class="modal-body tour-grid">
+        <div class="tour-step">
+          <span class="tour-num">1</span>
+          <div>
+            <h4>What is a Test Case?</h4>
+            <p>
+              A test case records a feature or behavior your team wants to verify (for example,
+              <em>&ldquo;Verify user login with valid password&rdquo;</em>). Every test case tracks a
+              <strong>Title</strong>, optional <strong>Description</strong>, <strong>Priority</strong>
+              (<code>HIGH</code>, <code>MEDIUM</code>, <code>LOW</code>), and execution <strong>Status</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="tour-step">
+          <span class="tour-num">2</span>
+          <div>
+            <h4>Create or Load Samples</h4>
+            <p>
+              Use the <strong>Create Test Case</strong> form on the left, or click
+              <strong>Load Sample Test Cases</strong> to insert realistic examples instantly.
+              Behind the scenes, this webpage sends a validated JSON payload to
+              <code>POST /api/testcases</code>.
+            </p>
+          </div>
+        </div>
+        <div class="tour-step">
+          <span class="tour-num">3</span>
+          <div>
+            <h4>Filter, Triage &amp; Update in One Click</h4>
+            <p>
+              Click any summary card (Pending, Failed, etc.) or use the filter dropdowns to focus on
+              critical items. Change a row&rsquo;s <strong>Status</strong> dropdown directly in the table
+              to fire a partial <code>PATCH /api/testcases/{id}</code> update.
+            </p>
+          </div>
+        </div>
+        <div class="tour-step">
+          <span class="tour-num">4</span>
+          <div>
+            <h4>Follow the Tech Stack &amp; Click Any <code>i</code> Button</h4>
+            <p>
+              The decoupled <strong>frontend</strong> communicates over HTTP/JSON with the
+              <strong>Spring Boot backend</strong> (port <code>8080</code>) and <strong>MongoDB</strong>.
+              Watch the <strong>Live API Inspector</strong> at the bottom to see every real request/response,
+              and click any <span class="inline-info-sample" aria-hidden="true">i</span> icon anywhere for instant help.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a id="tour-swagger-link" href="/swagger-ui.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Open Swagger UI</a>
+        <button type="button" class="btn btn-primary" data-close-modal="tour-modal">Got It, Let&rsquo;s Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Smart Info Popover -->
+  <div id="info-popover" class="info-popover hidden" role="dialog" aria-live="polite" aria-labelledby="info-popover-title">
+    <div class="info-popover-header">
+      <div class="info-popover-badge-wrap">
+        <span class="info-popover-icon" aria-hidden="true">i</span>
+        <h4 id="info-popover-title">Information</h4>
+      </div>
+      <button type="button" id="info-popover-close" class="info-popover-close" aria-label="Close help popover">&times;</button>
+    </div>
+    <p id="info-popover-plain" class="info-popover-plain"></p>
+    <div id="info-popover-tech-box" class="info-popover-tech">
+      <span class="info-popover-tech-label">Under the hood</span>
+      <p id="info-popover-tech"></p>
+    </div>
+    <p id="info-popover-tip" class="info-popover-tip hidden"></p>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/config.js?v=3"></script>
+  <script src="/js/app.js?v=3"></script>
+</body>
+</html>
